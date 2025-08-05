@@ -1,0 +1,189 @@
+{
+  "name": "Google Gemini Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a828e56b-4a5d-4ebc-8adc-6afacb07de61",
+      "name": "WhatsApp Trigger",
+      "webhookId": "796eafe7-470d-4712-802f-eaa40e8d77a1",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "YeiD00g4vl9jTxnP",
+          "name": "WhatsApp OAuth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "76b878ce-0790-4f0d-9626-e6b4f94234af",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "af8c6fe1-e96f-456e-8ff7-54fca36fee57",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "R148YcPPkZU8zAIW",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "session123",
+        "databaseName": "n8nproject"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryMongoDbChat",
+      "typeVersion": 1,
+      "position": [
+        224,
+        208
+      ],
+      "id": "8deee733-d68d-46ed-9818-0e09673d54fe",
+      "name": "MongoDB Chat Memory",
+      "credentials": {
+        "mongoDb": {
+          "id": "5YcwXL4BdjmaGAQm",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "702661309603139",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ],
+      "id": "c845a226-a176-4cdb-a6c4-858a0f6e77bb",
+      "name": "Send message",
+      "webhookId": "c74f8283-8747-4fa7-9cfe-2a19e56cd012",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "ARs2IU3anrjbPJts",
+          "name": "gemini bot "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $json.output;\nconst chunkSize = 4096;\nconst result = [];\nfor (let i = 0; i < text.length; i += chunkSize) {\n  result.push({ output: text.slice(i, i + chunkSize) });\n}\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "ce8c63e2-9f71-46b6-8ca5-92e3f68092ef",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MongoDB Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6b7b4926-fd24-4f54-909a-60ea66036194",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2dae0369014041f431d579c5012c46546dacb3a05dfa0ab646d51483d71f5ac9"
+  },
+  "id": "kXJAeA9OlTFvGEYr",
+  "tags": []
+}
